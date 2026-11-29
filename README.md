@@ -1,9 +1,11 @@
 # StokAman
 
 ## Anggota Kelompok (K11)
-* **Satrya Hidayat** (NIM: ...) — Tech Lead & Backend Developer
+* **Satrya Hidayat** (NIM: 102062400052) — Tech Lead & Backend Developer
 * **Muhammad Yaumil ...** (NIM: ...) — Container & Infrastructure Engineer
-* **...** (NIM: ...) — DevOps & CI/CD Engineer
+* **Muhammad Josfi Mandira Krisna** (NIM: ...) — DevOps & CI/CD Engineer
+* **Aulia Rahman** (NIM: ...) —
+
 
 ## Tech Stack
 * **Backend & Web UI:** PHP, Laravel, Blade, Tailwind CSS
