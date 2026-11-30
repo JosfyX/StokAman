@@ -1,4 +1,4 @@
-# StokAman — Sistem Inventori Gudang UMKM (Studi Kasus K11)
+# StokAmanSistem Inventori Gudang UMKM (Studi Kasus K11)
 
 Aplikasi manajemen inventori gudang berbasis web dan REST API untuk pelaku UMKM yang dilengkapi otomatisasi **CI/CD Pipeline (Jenkins)**, kontainerisasi **Docker & Docker Compose**, pengujian aturan bisnis otomatis (**PHPUnit**), serta pemindaian kerentanan kontainer (**Aqua Security Trivy**).
 
