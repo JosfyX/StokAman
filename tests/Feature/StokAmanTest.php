@@ -91,7 +91,7 @@ class StokAmanTest extends TestCase
             'qty'        => 12,
         ])->assertStatus(200);
 
-        $batches = StockBatch::where('product_id', $product->id)->orderBy('received_at', 'desc')->get();
+        $batches = StockBatch::where('product_id', $product->id)->orderBy('received_at', 'asc')->get();
 
         $this->assertEquals(0, $batches[0]->remaining_qty);
         $this->assertEquals(8, $batches[1]->remaining_qty);
