@@ -54,5 +54,68 @@ Setiap *Pull Request* yang di-*merge* ke branch `main` akan memicu GitHub Webhoo
 
 1. **Clone repositori:**
    ```bash
-   git clone [https://github.com/JosfyX/StokAman.git](https://github.com/JosfyX/StokAman.git)
+   git clone https://github.com/JosfyX/StokAman.git
    cd StokAman
+   ```
+
+---
+
+## Deploy IaaS — Azure VM + Docker Compose (`vm-k11-stokaman`)
+
+### Spesifikasi Infrastruktur
+- **Resource Group:** `rg-k11-stokaman`
+- **Virtual Machine:** `vm-k11-stokaman` (Ubuntu Server LTS, `Standard_B2ats_v2`, 2 vCPU, 1 GiB RAM + 2 GB Swap)
+- **Autentikasi:** SSH public key (`ed25519`)
+- **Network Security Group (Inbound):** hanya membuka port `22` (SSH), `80` (HTTP), dan `443` (HTTPS). Port database (`3306`) tidak dipublikasikan ke publik.
+- **Tags:** `kelompok=K11`, `matakuliah=komputasi-awan`
+
+### Langkah Deployment di VM
+1. **Pasang Swap 2 GB** (untuk VM RAM 1 GiB):
+   ```bash
+   sudo fallocate -l 2G /swapfile
+   sudo chmod 600 /swapfile
+   sudo mkswap /swapfile
+   sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   ```
+
+2. **Install Docker & Docker Compose:**
+   ```bash
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker $USER
+   ```
+   *(Logout lalu SSH ulang agar grup `docker` aktif).*
+
+3. **Clone Repository & Buat `.env` di VM** (jangan commit `.env` berisi kredensial produksi ke repository):
+   ```bash
+   git clone https://github.com/JosfyX/StokAman.git
+   cd StokAman
+   cp .env.example .env
+   nano .env
+   ```
+   Sesuaikan variabel berikut pada `.env` di VM:
+   - `APP_PORT=80`
+   - `APP_URL=http://<IP_PUBLIK_VM>`
+   - `DOCKERHUB_USERNAME=zaychxx`
+   - `DB_HOST=db`, `DB_PORT=3306`, serta kredensial database produksi
+
+4. **Jalankan Stack dari Image Docker Hub:**
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+5. **Inisialisasi Database (pertama kali saja):**
+   ```bash
+   docker compose exec app php artisan migrate --force --seed
+   ```
+
+6. **Verifikasi:**
+   - Pastikan container `stokaman-app` dan `stokaman-db` berstatus `Up (healthy)` lewat `docker compose ps`.
+   - Akses aplikasi di `http://<IP_PUBLIK_VM>` dan endpoint `http://<IP_PUBLIK_VM>/health`.
+
+### Catatan Operasional IaaS
+- **Cek log:** `docker compose logs -f app`
+- **Persistensi:** data MySQL disimpan di named volume `mysql_data`, sehingga tetap bertahan setelah `docker compose down && docker compose up -d`.
+- **Auto-start:** seluruh service memakai `restart: unless-stopped`, sehingga otomatis aktif kembali setelah VM di-restart.
+- **Penghematan kredit:** lakukan **Stop (deallocate)** VM di Azure Portal ketika tidak digunakan.
